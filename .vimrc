@@ -10,6 +10,9 @@ endif
 " Start VimPlug 
 call plug#begin(expand('~/.vim/plugged'))
 
+" fzf fuzzy file search
+Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+
 " Latex Suite
 Plug 'gerw/vim-latex-suite'
 
@@ -25,6 +28,9 @@ Plug 'morhetz/gruvbox'
 Plug 'altercation/vim-colors-solarized'
 Plug 'therubymug/vim-pyte'
 Plug 'NLKNguyen/papercolor-theme'
+Plug 'cocopon/iceberg.vim'
+Plug 'rakr/vim-one'
+Plug 'ayu-theme/ayu-vim'
 
 " Vim - surround (tags, parentheses...)
 Plug 'tpope/vim-surround'
@@ -46,6 +52,14 @@ if (exists('+colorcolumn'))
     set colorcolumn=80
     highlight ColorColumn ctermbg=9
 endif
+" keep cursor away from borders
+if !&scrolloff
+  set scrolloff=1
+endif
+if !&sidescrolloff
+  set sidescrolloff=5
+endif
+
 set laststatus=2
 set showcmd "command info on last line (but airline)
 set wildmenu " command-line auto complete <Tab>
@@ -73,6 +87,18 @@ endif
 " move vertically by visual line (for wrapped lines)
 nnoremap j gj
 nnoremap k gk
+noremap <Down> gj
+noremap <Up> gk
+inoremap <Down> <C-o>gj
+inoremap <Up> <C-o>gk
+
+" Navigate around split windows with a single key.
+nnoremap <C-l> <C-w><C-l>
+nnoremap <C-h> <C-w><C-h>
+nnoremap <C-k> <C-w><C-k>
+nnoremap <C-j> <C-w><C-j>
+" Cycle through splits.
+nnoremap <S-Tab> <C-w>w
 
 " highlight last inserted text
 nnoremap gV `[v`]
@@ -89,23 +115,30 @@ nnoremap <leader>n :set number!<CR>
 " ====  Colors ==========
 
 syntax enable   " enable syntax highlighting
-" keep cursor away from borders
-if !&scrolloff
-  set scrolloff=1
-endif
-if !&sidescrolloff
-  set sidescrolloff=5
-endif
+
+let g:hybrid_custom_term_colors = 1
+let g:ayucolor="light"
 
 if has('gui_running')
    colorscheme solarized
-"    colorscheme pyte
-"else
-"   colorscheme nord
+else
+   if $TERM=="xterm-kitty"
+      let &t_ut=''
+      set termguicolors
+   else
+      let g:gruvbox_termcolors=16  " fallback
+      let g:hybrid_custom_term_colors = 1
+   endif
+" themes that use only 16 custom colors can look like gui
+  " colorscheme solarized
+  " colorscheme gruvbox (dark only)
+   colorscheme nord
 endif
 " switch dark / light theme (solarized, gruvbox)
 call togglebg#map("<F6>")
 " plugin : <F8> to shift color themes
+
+set guifont=MesloLGS\ NF:h14
 
 " === edition ===
 " copy / paste uses system clipboard
@@ -178,7 +211,6 @@ autocmd FileType html,xhtml setl omnifunc=htmlcomplete#CompleteTags
 
 " ===== Python ====
 let python_highlight_all = 1
-"let let g:pymode_python = 'python3'
 
 " ===== MarkDown ====
 let g:vim_markdown_initial_foldlevel=1
